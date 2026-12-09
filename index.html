@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QUOTEX // Dark Brutalist Quote Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' fill='%23ffde59' stroke='%23000' stroke-width='5'/%3E%3Crect x='8' y='8' width='52' height='52' fill='%23121215' stroke='%23ffde59' stroke-width='4'/%3E%3Cpath d='M20 26h8v8c0 5-3 8-8 9v-4c2.5-.5 4-2 4-5h-4v-8zm16 0h8v8c0 5-3 8-8 9v-4c2.5-.5 4-2 4-5h-4v-8z' fill='%23ffde59'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #0c0c0e;
+  --surface: #16161a;
+  --surface-2: #202026;
+  --fg: #f4f4f6;
+  --muted: #a1a1aa;
+  --accent: #ffde59;
+  --accent-2: #ff5e7e;
+  --accent-3: #38bdf8;
+  --border: #f4f4f6;
+  --shadow: #ffde59;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image: radial-gradient(#27272f 1.5px, transparent 1.5px);
+  background-size: 20px 20px;
+  color: var(--fg);
+  font: 600 15px/1.45 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, monospace, sans-serif;
+}
+
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+  background: var(--surface);
+  border: 3px solid var(--border);
+  box-shadow: 6px 6px 0 var(--shadow);
+  padding: 14px 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand svg {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+h1 {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0;
+  color: var(--accent);
+  text-shadow: 2px 2px 0 #000;
+}
+
+.badge {
+  background: var(--accent-2);
+  color: #000;
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border: 2px solid #000;
+  letter-spacing: 0.05em;
+}
+
+/* Side-by-side layout on desktop for effortless editing + live preview */
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--surface);
+  border: 3px solid var(--border);
+  box-shadow: 7px 7px 0 var(--shadow);
+  padding: 20px;
+  display: grid;
+  gap: 18px;
+}
+
+.step-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg);
+  margin-bottom: 6px;
+}
+
+.step-num {
+  background: var(--accent);
+  color: #000;
+  padding: 1px 6px;
+  font-weight: 900;
+  margin-right: 6px;
+  border: 2px solid #000;
+}
+
+.clear-btn {
+  background: transparent;
+  border: none;
+  color: var(--accent-2);
+  font: 800 11px/1 inherit;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 2px 4px;
+  text-decoration: underline;
+}
+
+.clear-btn:hover {
+  color: #fff;
+}
+
+input[type=text],
+textarea,
+select {
+  width: 100%;
+  font: 600 15px/1.4 inherit;
+  padding: 11px 12px;
+  border: 3px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  border-radius: 0;
+  outline: none;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.1s ease;
+}
+
+input[type=text]:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--accent);
+  box-shadow: 4px 4px 0 var(--accent);
+  transform: translate(-2px, -2px);
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 480px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Clean custom avatar uploader */
+.avatar-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.file-trigger {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 3px dashed var(--border);
+  padding: 10px 12px;
+  font: 800 13px/1.2 inherit;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.1s ease, background 0.1s ease;
+}
+
+.file-trigger:hover {
+  border-color: var(--accent-3);
+  background: var(--surface-2);
+}
+
+.file-trigger input[type=file] {
+  display: none;
+}
+
+.remove-photo {
+  background: var(--accent-2);
+  color: #000;
+  border: 3px solid #000;
+  padding: 10px 12px;
+  font: 900 12px/1.2 inherit;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 #000;
+  display: none;
+}
+
+.remove-photo.visible {
+  display: inline-block;
+}
+
+/* Segmented pills for Ratios & Themes */
+.pill-group {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.pill-group.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.pill-btn {
+  background: var(--bg);
+  color: var(--fg);
+  border: 3px solid var(--border);
+  padding: 9px 6px;
+  font: 800 12px/1.2 inherit;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: all 0.1s ease;
+  box-shadow: 3px 3px 0 #000;
+}
+
+.pill-btn span {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.pill-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--accent);
+}
+
+.pill-btn.active {
+  background: var(--accent);
+  color: #000;
+  border-color: #000;
+  box-shadow: 4px 4px 0 var(--border);
+  transform: translate(-2px, -2px);
+}
+
+.pill-btn.active span {
+  color: #18181b;
+}
+
+.chk {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  user-select: none;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 3px solid var(--border);
+  height: 100%;
+}
+
+.chk input[type=checkbox] {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--border);
+  background: var(--bg);
+  margin: 0;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.chk input[type=checkbox]:checked {
+  background: var(--accent-3);
+  border-color: #000;
+}
+
+.chk input[type=checkbox]:checked::before {
+  content: "✓";
+  color: #000;
+  font-weight: 900;
+  font-size: 14px;
+}
+
+/* Sticky Live Preview Card */
+#out {
+  position: sticky;
+  top: 20px;
+  background: var(--surface);
+  border: 3px solid var(--border);
+  box-shadow: 7px 7px 0 var(--accent-2);
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+}
+
+.preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  background: #22c55e;
+  border: 1.5px solid #000;
+  display: inline-block;
+}
+
+.status-dot.busy {
+  background: var(--accent);
+  animation: pulse 0.6s infinite alternate;
+}
+
+@keyframes pulse {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+
+#dim-tag {
+  background: var(--bg);
+  color: var(--accent);
+  border: 2px solid var(--border);
+  padding: 2px 8px;
+}
+
+/* Preview Stage + Brutalist Loader */
+.preview-stage {
+  position: relative;
+  min-height: 260px;
+  background: #09090b;
+  border: 3px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#prev {
+  max-width: 100%;
+  max-height: 460px;
+  width: auto;
+  height: auto;
+  display: block;
+  transition: opacity 0.15s ease, filter 0.15s ease;
+}
+
+.preview-stage.loading #prev {
+  opacity: 0.35;
+  filter: blur(2px);
+}
+
+.loader-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(12, 12, 14, 0.72);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+  z-index: 2;
+}
+
+.preview-stage.loading .loader-overlay {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.brutal-spinner {
+  width: 42px;
+  height: 42px;
+  background: var(--accent);
+  border: 3px solid #000;
+  box-shadow: 4px 4px 0 var(--accent-2);
+  animation: brutal-spin 0.75s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes brutal-spin {
+  0%   { transform: rotate(0deg) scale(1); }
+  50%  { transform: rotate(90deg) scale(0.88); background: var(--accent-3); }
+  100% { transform: rotate(180deg) scale(1); }
+}
+
+.loader-text {
+  background: #000;
+  color: var(--accent);
+  border: 2px solid var(--border);
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#dl {
+  font: 900 16px/1.2 inherit;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 15px 20px;
+  border: 3px solid #000;
+  background: var(--accent);
+  color: #000;
+  width: 100%;
+  cursor: pointer;
+  box-shadow: 5px 5px 0 var(--border);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
+}
+
+#dl:hover {
+  background: #ffe885;
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--border);
+}
+
+#dl:active {
+  transform: translate(3px, 3px);
+  box-shadow: 2px 2px 0 var(--border);
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  margin: 0;
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="4" y="4" width="56" height="56" fill="#ffde59" stroke="#000" stroke-width="5"/>
+        <rect x="8" y="8" width="52" height="52" fill="#121215" stroke="#ffde59" stroke-width="4"/>
+        <path d="M20 26h8v8c0 5-3 8-8 9v-4c2.5-.5 4-2 4-5h-4v-8zm16 0h8v8c0 5-3 8-8 9v-4c2.5-.5 4-2 4-5h-4v-8z" fill="#ffde59"/>
+      </svg>
+      <h1>QUOTEX</h1>
+    </div>
+    <span class="badge">Live Studio</span>
+  </header>
+
+  <div class="workspace">
+    <!-- Left Column: Simple 3-Step Controls -->
+    <div class="panel">
+      <div>
+        <div class="step-label">
+          <span><span class="step-num">1</span>Author Profile</span>
+        </div>
+        <div class="row" style="margin-bottom: 10px;">
+          <input type="text" id="name" placeholder="Display Name" value="Your Name" aria-label="Display Name">
+          <input type="text" id="handle" placeholder="handle" value="yourhandle" aria-label="Handle">
+        </div>
+        <div class="avatar-control">
+          <label class="file-trigger">
+            <span id="file-label">+ Upload Avatar Photo</span>
+            <input type="file" id="photo" accept="image/*">
+          </label>
+          <button type="button" id="clear-photo" class="remove-photo" title="Remove avatar">✕</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="step-label">
+          <span><span class="step-num">2</span>Your Quote</span>
+          <button type="button" class="clear-btn" id="clear-text">Clear</button>
+        </div>
+        <textarea id="text" placeholder="Type or paste your quote here...">Write your quote here.
+
+Line breaks and spacing are preserved automatically.</textarea>
+      </div>
+
+      <div>
+        <div class="step-label">
+          <span><span class="step-num">3</span>Format &amp; Style</span>
+        </div>
+        <div class="pill-group" id="ratios" style="margin-bottom: 12px;">
+          <button type="button" class="pill-btn active" data-ratio="auto">Auto<span>Dynamic</span></button>
+          <button type="button" class="pill-btn" data-ratio="1:1">1:1<span>Square</span></button>
+          <button type="button" class="pill-btn" data-ratio="4:5">4:5<span>Portrait</span></button>
+          <button type="button" class="pill-btn" data-ratio="16:9">16:9<span>Wide</span></button>
+        </div>
+
+        <div class="pill-group three" id="themes" style="margin-bottom: 12px;">
+          <button type="button" class="pill-btn active" data-theme="black">Black<span>Pitch</span></button>
+          <button type="button" class="pill-btn" data-theme="dark">Slate<span>Dim</span></button>
+          <button type="button" class="pill-btn" data-theme="white">White<span>Crisp</span></button>
+        </div>
+
+        <div class="row">
+          <select id="size" aria-label="Font Size">
+            <option value="40">Text: Small</option>
+            <option value="46" selected>Text: Medium</option>
+            <option value="54">Text: Large</option>
+          </select>
+          <label class="chk"><input type="checkbox" id="tick" checked> Blue Tick</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Sticky Live Preview with Loader + Instant Export -->
+    <div id="out">
+      <div class="preview-header">
+        <span class="status-pill"><span class="status-dot" id="status-dot"></span><span id="status-text">Live Preview</span></span>
+        <span id="dim-tag">1080 × 600</span>
+      </div>
+
+      <div class="preview-stage loading" id="stage">
+        <div class="loader-overlay" role="status" aria-live="polite">
+          <div class="brutal-spinner"></div>
+          <div class="loader-text">Rendering Card...</div>
+        </div>
+        <img id="prev" alt="Live quote card preview">
+      </div>
+
+      <button id="dl">Download PNG Card</button>
+      <p class="hint">Updates automatically as you type. Right-click or long-press image to save directly.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+  var $ = function(i){ return document.getElementById(i); };
+  var avatar = null;
+  var currentRatio = 'auto';
+  var currentTheme = 'black';
+  var PAD = 84;
+  var THEMES = {
+    black: { bg: '#000000', fg: '#ffffff', sub: '#8b98a5' },
+    dark:  { bg: '#15202b', fg: '#ffffff', sub: '#8b98a5' },
+    white: { bg: '#ffffff', fg: '#0f1419', sub: '#536471' }
+  };
+
+  function setLoading(isLoading) {
+    var stage = $('stage');
+    var dot = $('status-dot');
+    var txt = $('status-text');
+    if (isLoading) {
+      stage.classList.add('loading');
+      dot.classList.add('busy');
+      txt.textContent = 'Rendering...';
+    } else {
+      stage.classList.remove('loading');
+      dot.classList.remove('busy');
+      txt.textContent = 'Live Preview';
+    }
+  }
+
+  function wrap(ctx, text, maxW) {
+    var out = [];
+    text.split('\n').forEach(function(p) {
+      if (!p.trim()) { out.push(''); return; }
+      var words = p.split(/\s+/), line = '';
+      words.forEach(function(w) {
+        var t = line ? line + ' ' + w : w;
+        if (ctx.measureText(t).width > maxW && line) {
+          out.push(line);
+          line = w;
+        } else {
+          line = t;
+        }
+      });
+      out.push(line);
+    });
+    return out;
+  }
+
+  function tick(ctx, x, y, r) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = '#1d9bf0';
+    ctx.beginPath();
+    for (var i = 0; i < 16; i++) {
+      var a = i * Math.PI / 8, rr = i % 2 ? r * 0.86 : r;
+      ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = r * 0.18;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.38, r * 0.02);
+    ctx.lineTo(-r * 0.1, r * 0.3);
+    ctx.lineTo(r * 0.42, -r * 0.26);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function getDimensions(contentH) {
+    if (currentRatio === '1:1')  return { w: 1080, h: 1080 };
+    if (currentRatio === '4:5')  return { w: 1080, h: 1350 };
+    if (currentRatio === '16:9') return { w: 1600, h: 900 };
+    return { w: 1080, h: Math.max(contentH, 600) };
+  }
+
+  function render() {
+    var th = THEMES[currentTheme];
+    var fs = +$('size').value;
+    var lh = fs * 1.38;
+    var c = document.createElement('canvas');
+    var ctx = c.getContext('2d');
+    var font = '"Helvetica Neue", Arial, sans-serif';
+
+    var baseW = currentRatio === '16:9' ? 1600 : 1080;
+    var padX = currentRatio === '16:9' ? 140 : PAD;
+
+    ctx.font = fs + 'px ' + font;
+    var lines = wrap(ctx, $('text').value, baseW - padX * 2);
+
+    var headH = 175;
+    var bodyH = lines.length * lh;
+    var totalContentH = headH + bodyH;
+    var dims = getDimensions(totalContentH + PAD * 2);
+
+    c.width = dims.w;
+    c.height = dims.h;
+    $('dim-tag').textContent = dims.w + ' × ' + dims.h;
+
+    ctx.fillStyle = th.bg;
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    var startY = currentRatio === 'auto'
+      ? PAD
+      : Math.max(PAD, (c.height - totalContentH) / 2);
+
+    // Avatar
+    var ax = padX + 55;
+    var ay = startY + 55;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(ax, ay, 55, 0, Math.PI * 2);
+    ctx.clip();
+    if (avatar) {
+      var s = Math.min(avatar.width, avatar.height);
+      ctx.drawImage(avatar, (avatar.width - s) / 2, (avatar.height - s) / 2, s, s, ax - 55, ay - 55, 110, 110);
+    } else {
+      ctx.fillStyle = '#8b98a5';
+      ctx.fillRect(ax - 55, ay - 55, 110, 110);
+    }
+    ctx.restore();
+
+    // Name & Verified Badge
+    var nx = padX + 140;
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = 'bold 40px ' + font;
+    ctx.fillStyle = th.fg;
+    var nm = $('name').value || 'Name';
+    ctx.fillText(nm, nx, ay - 6);
+    var nw = ctx.measureText(nm).width;
+    if ($('tick').checked) {
+      tick(ctx, nx + nw + 30, ay - 17, 18);
+    }
+
+    // Handle
+    ctx.font = '34px ' + font;
+    ctx.fillStyle = th.sub;
+    var h = ($('handle').value || 'handle').replace(/^@/, '');
+    ctx.fillText('@' + h, nx, ay + 38);
+
+    // Quote Body
+    ctx.font = fs + 'px ' + font;
+    ctx.fillStyle = th.fg;
+    var y = startY + headH + fs * 0.85;
+    lines.forEach(function(l) {
+      ctx.fillText(l, padX, y);
+      y += lh;
+    });
+
+    return c;
+  }
+
+  var url = null, blob = null, t;
+  function update(showSpinner) {
+    if (showSpinner !== false) setLoading(true);
+    clearTimeout(t);
+    t = setTimeout(function() {
+      var startTime = performance.now();
+      render().toBlob(function(b) {
+        blob = b;
+        if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(b);
+        $('prev').onload = function() {
+          var elapsed = performance.now() - startTime;
+          var minWait = Math.max(0, 220 - elapsed);
+          setTimeout(function() { setLoading(false); }, minWait);
+        };
+        $('prev').src = url;
+      }, 'image/png');
+    }, 140);
+  }
+
+  // Ratio pill selection
+  document.querySelectorAll('#ratios .pill-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('#ratios .pill-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      currentRatio = btn.getAttribute('data-ratio');
+      update(true);
+    });
+  });
+
+  // Theme pill selection
+  document.querySelectorAll('#themes .pill-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('#themes .pill-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      currentTheme = btn.getAttribute('data-theme');
+      update(true);
+    });
+  });
+
+  ['name', 'handle', 'text', 'size', 'tick'].forEach(function(i) {
+    $(i).addEventListener('input', function() { update(true); });
+    $(i).addEventListener('change', function() { update(true); });
+  });
+
+  $('clear-text').addEventListener('click', function() {
+    $('text').value = '';
+    $('text').focus();
+    update(true);
+  });
+
+  $('photo').addEventListener('change', function(e) {
+    var f = e.target.files[0];
+    if (!f) return;
+    setLoading(true);
+    $('file-label').textContent = f.name.length > 22 ? f.name.slice(0, 19) + '...' : f.name;
+    $('clear-photo').classList.add('visible');
+    var img = new Image(), u = URL.createObjectURL(f);
+    img.onload = function() {
+      avatar = img;
+      URL.revokeObjectURL(u);
+      update(true);
+    };
+    img.src = u;
+  });
+
+  $('clear-photo').addEventListener('click', function() {
+    avatar = null;
+    $('photo').value = '';
+    $('file-label').textContent = '+ Upload Avatar Photo';
+    $('clear-photo').classList.remove('visible');
+    update(true);
+  });
+
+  $('dl').addEventListener('click', async function() {
+    if (!blob) return;
+    var name = ($('handle').value || 'quote').replace(/[^a-z0-9_-]/gi, '') || 'quote';
+    var filename = 'quotex-' + name + '-' + currentRatio.replace(':', 'x') + '.png';
+
+    try {
+      if (window.claude && typeof claude.use === 'function') {
+        var d = await claude.use('downloads');
+        if (d) {
+          await d.save({ filename: filename, data: blob });
+          return;
+        }
+      }
+    } catch (e) {}
+
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  });
+
+  // Initial render with loader
+  update(true);
+})();
+</script>
+</body>
+</html>
